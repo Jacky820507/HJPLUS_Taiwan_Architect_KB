@@ -1,5 +1,10 @@
 # 設計軟體與工具
 
+## 作者與維護
+
+- 此分類在本 fork 中供個人使用與整理
+- 基礎目錄架構與首批 Archicad 技能：[@Archwiz-boss](https://github.com/Archwiz-boss)
+
 ## 子類別
 
 - 事務所營運

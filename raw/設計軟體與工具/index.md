@@ -1,5 +1,7 @@
 # 設計軟體與工具 (Design Software & Tools)
 
+此分類在本 fork 中供個人使用與整理；基礎目錄架構與首批 Archicad 技能由 [@Archwiz-boss](https://github.com/Archwiz-boss) 貢獻。
+
 ## Skills
 
 * [建管資料交換工具](建管資料交換工具/) - 舊式建管案件交換格式、書表資料對照、代碼快照與保真儲存模型

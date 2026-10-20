@@ -1,0 +1,202 @@
+<Window x:Class="LineKnowledgeManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LINE 法規經驗整理器"
+        Width="1480"
+        Height="920"
+        MinWidth="1160"
+        MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource CanvasBrush}">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource SurfaceBorderStyle}" Padding="20" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="LINE 法規經驗整理器" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="保留原始訊息，整理跨日主題，將社群經驗轉成可查證的知識卡片" Style="{StaticResource MutedTextStyle}" Margin="0,5,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="AI 提供者" Style="{StaticResource MutedTextStyle}" HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding ProviderStatus}" Foreground="{StaticResource MutedTextBrush}" FontSize="11" HorizontalAlignment="Right" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <ComboBox x:Name="ProviderComboBox" Width="205" ItemsSource="{Binding ProviderOptions}" SelectedItem="{Binding SelectedProvider, Mode=TwoWay}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource SurfaceBorderStyle}" Padding="12" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="250" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="240" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Content="匯入 TXT" Style="{StaticResource PrimaryButtonStyle}" Click="ImportButton_Click" />
+                <TextBox Grid.Column="1" x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="搜尋訊息內容、發話者或群組" />
+                <Button Grid.Column="2" Content="清除" Style="{StaticResource SecondaryButtonStyle}" Click="ClearSearchButton_Click" />
+                <TextBox Grid.Column="3" x:Name="TopicNameBox" Text="" ToolTip="選取訊息後輸入主題名稱" />
+                <Button Grid.Column="4" Content="建立主題" Style="{StaticResource SecondaryButtonStyle}" Click="CreateTopicButton_Click" />
+                <TextBlock Grid.Column="5" Text="{Binding TotalMessageCount, StringFormat=共 {0:N0} 則訊息}" VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Margin="12,0,0,0" />
+                <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="處理中" Foreground="{StaticResource AccentBrush}" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" Margin="0,0,10,0" />
+                    <Button Content="儲存工作區" Style="{StaticResource SecondaryButtonStyle}" Click="SaveWorkspaceButton_Click" Margin="0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="255" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="410" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource SurfaceBorderStyle}" Padding="12" Margin="0,0,12,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="主題與篩選" Style="{StaticResource SectionTitleStyle}" />
+                        <Button Content="全部訊息" Style="{StaticResource SecondaryButtonStyle}" Click="AllMessagesButton_Click" Margin="0,12,0,2" />
+                        <Button Content="未分類訊息" Style="{StaticResource SecondaryButtonStyle}" Click="UnassignedButton_Click" Margin="0,2,0,12" />
+                        <TextBlock Text="已建立主題" Style="{StaticResource MutedTextStyle}" Margin="2,4,0,4" />
+                    </StackPanel>
+                    <ListBox x:Name="TopicsListBox" ItemsSource="{Binding Topics}" SelectionChanged="TopicsListBox_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <TextBlock Text="{Binding MessageCount, StringFormat={}{0:N0} 則}" Style="{StaticResource MutedTextStyle}" />
+                                        <TextBlock Text=" · " Style="{StaticResource MutedTextStyle}" />
+                                        <TextBlock Text="{Binding DateRange}" Style="{StaticResource MutedTextStyle}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource SurfaceBorderStyle}" Padding="12" Margin="0,0,12,0">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="訊息時間軸" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Grid.Column="1" Text="{Binding FilteredMessageCount, StringFormat=顯示 {0:N0} 則}" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                    </Grid>
+                    <ListBox x:Name="MessagesListBox"
+                             ItemsSource="{Binding FilteredMessages}"
+                             SelectionMode="Extended"
+                             SelectionChanged="MessagesListBox_SelectionChanged"
+                             ScrollViewer.CanContentScroll="True"
+                             VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="2,8,2,10">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding DisplayTime}" Style="{StaticResource MutedTextStyle}" DockPanel.Dock="Right" />
+                                            <TextBlock Text="{Binding Sender}" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="21" Margin="0,5,0,0" />
+                                        <TextBlock Text="{Binding SourceHint}" Style="{StaticResource MutedTextStyle}" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource SurfaceBorderStyle}" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="知識卡片" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Text="只把人工確認或官方來源支持的內容標示為已查證" Style="{StaticResource MutedTextStyle}" Margin="0,4,0,12" />
+
+                        <TextBlock Text="標題" Style="{StaticResource MutedTextStyle}" />
+                        <TextBox Text="{Binding SelectedCard.Title, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,10" />
+
+                        <TextBlock Text="狀態" Style="{StaticResource MutedTextStyle}" />
+                        <ComboBox SelectedValue="{Binding SelectedCard.Status, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Content" Margin="0,4,0,10">
+                            <ComboBoxItem Content="待整理" />
+                            <ComboBoxItem Content="待查證" />
+                            <ComboBoxItem Content="已查證" />
+                            <ComboBoxItem Content="可貢獻" />
+                        </ComboBox>
+
+                        <TextBlock Text="經驗摘要" Style="{StaticResource MutedTextStyle}" />
+                        <TextBox Text="{Binding SelectedCard.Summary, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="105" Margin="0,4,0,10" />
+
+                        <TextBlock Text="已查證內容" Style="{StaticResource MutedTextStyle}" />
+                        <TextBox Text="{Binding SelectedCard.VerifiedContent, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="75" Margin="0,4,0,10" />
+
+                        <TextBlock Text="待查證內容" Style="{StaticResource MutedTextStyle}" />
+                        <TextBox Text="{Binding SelectedCard.UnverifiedContent, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="75" Margin="0,4,0,10" />
+
+                        <TextBlock Text="來源與查證日期" Style="{StaticResource MutedTextStyle}" />
+                        <TextBox Text="{Binding SelectedCard.Sources, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="55" Margin="0,4,0,10" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Button Content="產生整理草稿" Style="{StaticResource PrimaryButtonStyle}" Click="GenerateDraftButton_Click" />
+                            <Button Content="儲存卡片" Style="{StaticResource SecondaryButtonStyle}" Click="SaveCardButton_Click" />
+                        </StackPanel>
+
+                        <Border Background="{StaticResource WarningBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,12">
+                            <TextBlock Text="AI 只整理選取訊息；法規結論仍需回到官方來源查證。" TextWrapping="Wrap" Foreground="#7A5A12" FontSize="12" />
+                        </Border>
+
+                        <TextBlock Text="法規來源搜尋" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Text="先搜尋，再把來源交給模型整理" Style="{StaticResource MutedTextStyle}" Margin="0,4,0,8" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding LawQuery, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button Grid.Column="1" Content="搜尋" Style="{StaticResource PrimaryButtonStyle}" Click="SearchLawButton_Click" Margin="8,0,0,0" />
+                        </Grid>
+                        <Button Content="開啟全國法規資料庫" Style="{StaticResource SecondaryButtonStyle}" Click="OpenLawPortalButton_Click" HorizontalAlignment="Left" />
+                        <ListBox x:Name="LawResultsListBox" ItemsSource="{Binding LawResults}" MouseDoubleClick="LawResultsListBox_MouseDoubleClick" MaxHeight="250" Margin="0,8,0,0">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Snippet}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,3,0,0" MaxHeight="54" />
+                                        <TextBlock Text="{Binding Url}" Foreground="{StaticResource AccentBrush}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="3" Background="{StaticResource StatusBrush}" CornerRadius="7" Padding="10" Margin="0,12,0,0">
+            <DockPanel>
+                <TextBlock Text="{Binding StatusMessage}" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding WorkspaceFilePath}" Style="{StaticResource MutedTextStyle}" TextTrimming="CharacterEllipsis" MaxWidth="520" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
