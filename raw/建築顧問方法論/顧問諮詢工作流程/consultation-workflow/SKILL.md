@@ -42,7 +42,7 @@ Discover skills via `raw/index.md` (per this repo's OKF convention) and frontmat
 | 採光 / 通風 / 無窗戶居室 / §41-44 | `daylight-ventilation-review`（建築法規/建築技術規則）**+** `smoke-exhaust-review` when a room may be 無窗戶居室 |
 | 排煙 / 防火避難 | `smoke-exhaust-review` + fire-related 機電 skills（專業複委託/機電）— dual-track domain |
 | 防火門窗 / 防火設備 / 房間對應 | `fire-rated-opening-knowledge-packaging` + `smoke-exhaust-review`；涉及通行淨寬時再加 `accessible-door-clear-width`。前者目前為 `status: unverified`，只能用其結構與來源索引，規範數字須逐條查證 |
-| 無障礙 | `accessible-door-clear-width` + `accessible-elevator-shaft-dimensions`（vendor data — currency check mandatory） |
+| 無障礙 | `accessible-door-clear-width` + `accessible-elevator-shaft-dimensions`（vendor data — currency check mandatory） + `accessible-bathroom-grab-bars` |
 | RC 結構檢核 | `concrete-general-requirements` first, then the member skill (beam/column/slab/wall) |
 | 執照申辦 | 建築執照 skills — **all marked `status: unverified`**: structure usable, numbers must be re-verified |
 | 政府採購 | 公共工程 skills + 工程會 threshold currency check |

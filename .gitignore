@@ -23,10 +23,12 @@ wiki/
 outputs/
 
 # 自動產生檔：CI 於部署時重產，不追蹤於 repo
-# data.json  <- scripts/update_landing_page.py
-# kb.json    <- scripts/kb_index.py
+# data.json   <- scripts/update_landing_page.py
+# kb.json     <- scripts/kb_index.py
+# graph/      <- scripts/build_okf_graph.py
 docs/data.json
 docs/kb.json
+docs/graph/
 
 # Wrangler 本機狀態（wrangler dev 的 miniflare 快取與 bundle 暫存）
 .wrangler/
